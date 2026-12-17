@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Загрузки{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold text-slate-900">Загрузки с площадок</h1>
+  <p class="mb-4 text-sm text-slate-500">Повторная загрузка не создаёт дублей; изменённые площадкой операции обновляются</p>
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-2 font-medium">Начало</th>
+          <th class="px-4 py-2 font-medium">Площадка</th>
+          <th class="px-4 py-2 font-medium">Период</th>
+          <th class="px-4 py-2 font-medium">Результат</th>
+          <th class="px-4 py-2 text-right font-medium">Создано</th>
+          <th class="px-4 py-2 text-right font-medium">Обновлено</th>
+          <th class="px-4 py-2 text-right font-medium">Без изменений</th>
+          <th class="px-4 py-2 text-right font-medium">Отклонено</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for run in object_list %}
+          <tr class="align-top hover:bg-slate-50">
+            <td class="px-4 py-2">{{ run.started_at|date:"d.m.Y H:i" }}</td>
+            <td class="px-4 py-2">{{ run.marketplace.name }}</td>
+            <td class="px-4 py-2">{{ run.date_from|date:"d.m.Y" }} — {{ run.date_to|date:"d.m.Y" }}</td>
+            <td class="px-4 py-2">
+              <span class="rounded px-1.5 py-0.5 text-xs font-medium {% if run.status == 'success' %}bg-emerald-100 text-emerald-800{% elif run.status == 'incomplete' %}bg-amber-100 text-amber-800{% elif run.status == 'failed' %}bg-rose-100 text-rose-800{% else %}bg-slate-100 text-slate-700{% endif %}">{{ run.get_status_display }}</span>
+              {% if run.message %}<p class="mt-1 whitespace-pre-line text-xs text-slate-500">{{ run.message }}</p>{% endif %}
+            </td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ run.created_count }}</td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ run.updated_count }}</td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ run.skipped_count }}</td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ run.rejected_count }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="px-4 py-6 text-center text-slate-500">Загрузок ещё не было</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

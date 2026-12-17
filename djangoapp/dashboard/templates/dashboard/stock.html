@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Остатки{% endblock %}
+{% block content %}
+  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <h1 class="text-2xl font-semibold text-slate-900">Остатки на {{ date_to|date:"d.m.Y" }}</h1>
+    <p class="text-lg">Всего: <span class="font-semibold">{{ stock_value|floatformat:"-2g" }} ₽</span></p>
+  </div>
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">По товарам</h2>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full whitespace-nowrap text-sm [&_td:not(:first-child)]:pl-4 [&_th:not(:first-child)]:pl-4">
+          <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th class="py-2 font-medium">Товар</th>
+              <th class="py-2 text-right font-medium">Кол-во</th>
+              <th class="py-2 text-right font-medium">Стоимость</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for row in products %}
+              <tr>
+                <td class="py-2">{{ row.product__name }}</td>
+                <td class="py-2 text-right tabular-nums">{{ row.quantity }}</td>
+                <td class="py-2 text-right font-medium tabular-nums">{{ row.value|floatformat:"-2g" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="3" class="py-4 text-center text-slate-500">Остатков нет</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">По партиям</h2>
+      <p class="text-sm text-slate-500">Что осталось от каждого поступления — по его цене закупки</p>
+      <div class="mt-3 overflow-x-auto">
+        <table class="w-full whitespace-nowrap text-sm [&_td:not(:first-child)]:pl-4 [&_th:not(:first-child)]:pl-4">
+          <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th class="py-2 font-medium">Товар</th>
+              <th class="py-2 font-medium">Партия</th>
+              <th class="py-2 text-right font-medium">Осталось</th>
+              <th class="py-2 text-right font-medium">Цена</th>
+              <th class="py-2 text-right font-medium">Стоимость</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for receipt in layers %}
+              <tr>
+                <td class="py-2">{{ receipt.product.name }}</td>
+                <td class="py-2">от {{ receipt.date|date:"d.m.Y" }} · {{ receipt.quantity }} шт.</td>
+                <td class="py-2 text-right tabular-nums">{{ receipt.left }}</td>
+                <td class="py-2 text-right tabular-nums">{{ receipt.unit_cost|floatformat:"-2g" }}</td>
+                <td class="py-2 text-right font-medium tabular-nums">{{ receipt.value|floatformat:"-2g" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="py-4 text-center text-slate-500">Остатков нет</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}

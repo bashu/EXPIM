@@ -1,0 +1,39 @@
+version: "3.5"
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  local_postgres_data: {}
+
+services:
+  web: &web
+    build:
+      context: .
+      args: ["BUILD_ENVIRONMENT=development"]
+      dockerfile: dockerfiles/Dockerfile
+    environment:
+      - DJANGO_SETTINGS_MODULE=wbozon.settings.development
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /app/.venv
+      - .:/app:z
+    networks:
+      - frontend
+      - backend
+    command: sh -c "python manage.py migrate && python manage.py runserver_plus 0.0.0.0:8000"
+
+  db:
+    image: postgres:19
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - local_postgres_data:/var/lib/postgresql:z
+    networks:
+      - backend

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Расходы{% endblock %}
+{% block content %}
+  <h1 class="mb-4 text-2xl font-semibold text-slate-900">Расходы</h1>
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-2 font-medium">Дата</th>
+          <th class="px-4 py-2 font-medium">Статья</th>
+          <th class="px-4 py-2 font-medium">Площадка</th>
+          <th class="px-4 py-2 font-medium">Товар</th>
+          <th class="px-4 py-2 font-medium">Продажа</th>
+          <th class="px-4 py-2 text-right font-medium">Сумма</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for expense in object_list %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2">{{ expense.date|date:"d.m.Y" }}</td>
+            <td class="px-4 py-2">{{ expense.get_category_display }}</td>
+            <td class="px-4 py-2">{{ expense.marketplace.name }}</td>
+            <td class="px-4 py-2">{{ expense.product.name }}</td>
+            <td class="px-4 py-2 text-slate-500">{{ expense.sale.external_id|default:"—" }}</td>
+            <td class="px-4 py-2 text-right font-medium tabular-nums">{{ expense.amount|floatformat:"-2g" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="px-4 py-6 text-center text-slate-500">За период расходов нет</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

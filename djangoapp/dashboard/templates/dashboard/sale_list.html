@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Продажи{% endblock %}
+{% block content %}
+  <div class="mb-4 flex items-baseline justify-between">
+    <h1 class="text-2xl font-semibold text-slate-900">Продажи</h1>
+    <a href="{% url 'dashboard:sale_add' %}"
+       class="text-sm text-indigo-700 hover:underline">+ Добавить продажу</a>
+  </div>
+  {% if request.GET.added %}
+    <p class="mb-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+       role="status">Продажа добавлена, себестоимость и показатели пересчитаны. Новая строка выделена.</p>
+  {% endif %}
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-2 font-medium">Дата</th>
+          <th class="px-4 py-2 font-medium">Площадка</th>
+          <th class="px-4 py-2 font-medium">Товар</th>
+          <th class="px-4 py-2 text-right font-medium">Кол-во</th>
+          <th class="px-4 py-2 text-right font-medium">Цена</th>
+          <th class="px-4 py-2 text-right font-medium">Выручка</th>
+          <th class="px-4 py-2 text-right font-medium">Себестоимость</th>
+          <th class="px-4 py-2 text-right font-medium">Расходы</th>
+          <th class="px-4 py-2 text-right font-medium">Прибыль</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for sale in object_list %}
+          <tr class="{% if sale.pk|stringformat:"s" == request.GET.added %}bg-emerald-50 font-medium{% else %}hover:bg-slate-50{% endif %}">
+            <td class="px-4 py-2">{{ sale.date|date:"d.m.Y" }}</td>
+            <td class="px-4 py-2">{{ sale.marketplace.name }}</td>
+            <td class="px-4 py-2">{{ sale.product.name }}</td>
+            <td class="px-4 py-2 text-right tabular-nums">
+              {{ sale.quantity }}{% if sale.returned %} <span class="text-slate-500">(возврат {{ sale.returned }})</span>{% endif %}
+              {% if sale.shortage_quantity %}<span class="ml-1 rounded bg-rose-100 px-1.5 text-xs text-rose-700"
+                                                   title="Себестоимость части единиц неизвестна">недостача {{ sale.shortage_quantity }}</span>{% endif %}
+            </td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ sale.unit_price|floatformat:"-2g" }}</td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ sale.net_revenue|floatformat:"-2g" }}</td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ sale.cost_total|floatformat:"-2g" }}</td>
+            <td class="px-4 py-2 text-right tabular-nums">{{ sale.expenses_total|floatformat:"-2g" }}</td>
+            <td class="px-4 py-2 text-right font-semibold tabular-nums {% if sale.profit < 0 %}text-rose-600{% endif %}">{{ sale.profit|floatformat:"-2g" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="9" class="px-4 py-6 text-center text-slate-500">За период продаж нет</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

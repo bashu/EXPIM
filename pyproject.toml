@@ -1,0 +1,242 @@
+[project]
+name = "wbozon"
+version = "0.1.0"
+description = "Management analytics for an Ozon and Wildberries seller."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = [ "LICENSE" ]
+authors = [
+  { name = "Basil Shubin", email = "basil.shubin@gmail.com" },
+]
+requires-python = "==3.14.*"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+  "django==6.1.4",
+  "django-allow-cidr>=0.8.0",
+  "django-environ==0.14.0",
+  "gunicorn==27.0.1",
+  "psycopg[c]==3.3.10",
+  "whitenoise==6.12.0",
+]
+
+[dependency-groups]
+development = [
+  "coverage==7.18.0",
+  "django-coverage-plugin==3.2.2",
+  "django-extensions==4.1",
+  "django-stubs[compatible-mypy]==6.1.3",
+  "django-upgrade==1.33.0",
+  "djlint==1.54.8",
+  "mypy==2.4.1",
+  "pre-commit==4.7.0",
+  "pytest==9.2.0",
+  "pytest-django==4.14.0",
+  "pytest-sugar==1.1.1",
+  "ruff==0.17.7",
+  "werkzeug[watchdog]==3.1.9",
+]
+
+# ==== djLint ====
+[tool.djlint]
+profile = "django"
+include = "H017,H035"
+indent = 2
+max_line_length = 119
+blank_line_after_tag = "load,extends"
+close_void_tags = true
+format_css = true
+format_js = true
+custom_blocks = "element,setvar,slot"
+# TODO: remove T002 when fixed https://github.com/djlint/djLint/issues/687
+ignore = "H006,H030,H031,T002"
+css.indent_size = 2
+js.indent_size = 2
+
+# ==== ruff ====
+[tool.ruff]
+# Apps live in djangoapp/, which is a source root (pytest pythonpath), not a package.
+src = [ "djangoapp" ]
+# Exclude a variety of commonly ignored directories.
+extend-exclude = [
+  "*/migrations/*.py",
+  "staticfiles/*",
+]
+lint.select = [
+  "A",
+  "ASYNC",
+  "B",
+  "BLE",
+  "C4",
+  "C90",
+  "COM",
+  "DJ",
+  "DTZ",
+  "E",
+  "EM",
+  "ERA",
+  "EXE",
+  "F",
+  "FA",
+  "FBT",
+  "FLY",
+  "G",
+  "I",
+  "ICN",
+  "INP",
+  "INT",
+  "ISC",
+  "N",
+  "PD",
+  "PERF",
+  "PGH",
+  "PIE",
+  "PL",
+  "PT",
+  "PTH",
+  "PYI",
+  "Q",
+  "RET",
+  "RSE",
+  "RUF",
+  "S",
+  "SIM",
+  "SLF",
+  "SLOT",
+  "T10",
+  "T20",
+  "TC",
+  "TID",
+  "TRY",
+  "UP",
+  "W",
+  "YTT",
+]
+lint.ignore = [
+  "RUF012", # Mutable class attributes should be annotated with `typing.ClassVar`
+  "S101",   # Use of assert detected https://docs.astral.sh/ruff/rules/assert/
+  "SIM102", # sometimes it's better to nest
+  # of types for comparison.
+  # Deactivated because it can make the code slow:
+  # https://github.com/astral-sh/ruff/issues/7871
+]
+# User-facing text is in Russian: Cyrillic letters, the multiplication sign and the en dash are intended.
+lint.allowed-confusables = [
+  "Ъ",
+  "ъ",
+  "Ь",
+  "ь",
+  "×",
+  "–",
+  "А",
+  "а",
+  "Б",
+  "б",
+  "Ч",
+  "ч",
+  "Д",
+  "д",
+  "Е",
+  "е",
+  "Э",
+  "э",
+  "Ё",
+  "ё",
+  "Ф",
+  "ф",
+  "Г",
+  "г",
+  "И",
+  "и",
+  "К",
+  "к",
+  "Х",
+  "х",
+  "Л",
+  "л",
+  "М",
+  "м",
+  "Н",
+  "н",
+  "О",
+  "о",
+  "П",
+  "п",
+  "Р",
+  "р",
+  "С",
+  "с",
+  "Ш",
+  "ш",
+  "Щ",
+  "щ",
+  "Т",
+  "т",
+  "Ц",
+  "ц",
+  "У",
+  "у",
+  "В",
+  "в",
+  "Й",
+  "й",
+  "Ы",
+  "ы",
+  "Я",
+  "я",
+  "Ю",
+  "ю",
+  "З",
+  "з",
+  "Ж",
+  "ж",
+]
+lint.isort.default-section = "third-party"
+lint.isort.force-single-line = true
+lint.isort.known-first-party = [ "catalog", "dashboard", "finance", "integrations", "inventory", "wbozon" ]
+lint.isort.section-order = [ "future", "standard-library", "django", "third-party", "first-party", "local-folder" ]
+lint.isort.sections.django = [ "django" ]
+
+# ==== pyproject-fmt ====
+[tool.pyproject-fmt]
+keep_full_version = true
+
+# ==== mypy ====
+[tool.mypy]
+mypy_path = "djangoapp"
+ignore_missing_imports = true
+python_version = "3.14"
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+plugins = [
+  "mypy_django_plugin.main",
+]
+warn_unused_configs = true
+overrides = [
+  # Django migrations should not produce any errors:
+  { module = "*.migrations.*", ignore_errors = true },
+]
+
+[tool.django-stubs]
+django_settings_module = "wbozon.settings.testing"
+
+# ==== pytest ====
+[tool.pytest]
+addopts = [ "--ds=wbozon.settings.testing", "--reuse-db", "--import-mode=importlib" ]
+minversion = "6.0"
+python_files = [
+  "test_*.py",
+  "tests.py",
+]
+pythonpath = [
+  "djangoapp",
+]
+
+# ==== coverage ====
+[tool.coverage]
+run.include = [ "djangoapp/**" ]
+run.omit = [ "*/migrations/*", "*/tests/*" ]
+run.plugins = [ "django_coverage_plugin" ]

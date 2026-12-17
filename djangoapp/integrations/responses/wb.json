@@ -1,0 +1,44 @@
+[
+  {
+    "rrd_id": 700001,
+    "srid": "wb-5f2c9a1e",
+    "supplier_oper_name": "Продажа",
+    "nm_id": 1234567,
+    "sa_name": "A",
+    "quantity": 1,
+    "retail_price_withdisc_rub": 1500,
+    "ppvz_sales_commission": 150,
+    "delivery_rub": 0,
+    "deduction": 0,
+    "sale_dt": "2026-12-06T10:00:00",
+    "rr_dt": "2026-12-06"
+  },
+  {
+    "rrd_id": 700002,
+    "srid": "wb-5f2c9a1e",
+    "supplier_oper_name": "Логистика",
+    "nm_id": 1234567,
+    "sa_name": "A",
+    "quantity": 0,
+    "retail_price_withdisc_rub": 0,
+    "ppvz_sales_commission": 0,
+    "delivery_rub": 50,
+    "deduction": 0,
+    "sale_dt": "2026-12-06T10:00:00",
+    "rr_dt": "2026-12-06"
+  },
+  {
+    "rrd_id": 700003,
+    "srid": "wb-5f2c9a1e",
+    "supplier_oper_name": "Удержание",
+    "nm_id": 1234567,
+    "sa_name": "A",
+    "quantity": 0,
+    "retail_price_withdisc_rub": 0,
+    "ppvz_sales_commission": 0,
+    "delivery_rub": 0,
+    "deduction": 100,
+    "sale_dt": "2026-12-06T10:00:00",
+    "rr_dt": "2026-12-06"
+  }
+]

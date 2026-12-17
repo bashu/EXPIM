@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>{% block title %}Управленческая аналитика{% endblock %} · wbozon</title>
+    {# Pinned build checked against its hash: a changed file on the CDN is not run. #}
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
+            integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j"
+            crossorigin="anonymous"></script>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css"
+          integrity="sha384-RkASv+6KfBMW9eknReJIJ6b3UnjKOKC5bOUaNgIY778NFbQ8MtWq9Lr/khUgqtTt"
+          crossorigin="anonymous" />
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    {% with current=request.resolver_match.url_name %}
+      <header class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3">
+          <a href="{% url 'dashboard:summary' %}{% if period_query %}?{{ period_query }}{% endif %}"
+             class="text-lg font-semibold tracking-tight text-slate-900">wbozon</a>
+          <nav class="flex flex-wrap gap-1 text-sm">
+            <a href="{% url 'dashboard:summary' %}{% if period_query %}?{{ period_query }}{% endif %}"
+               class="rounded-md px-3 py-1.5 {% if current == 'summary' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Сводка</a>
+            <a href="{% url 'dashboard:sale_list' %}{% if period_query %}?{{ period_query }}{% endif %}"
+               class="rounded-md px-3 py-1.5 {% if current == 'sale_list' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Продажи</a>
+            <a href="{% url 'dashboard:receipt_list' %}{% if period_query %}?{{ period_query }}{% endif %}"
+               class="rounded-md px-3 py-1.5 {% if current == 'receipt_list' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Поступления</a>
+            <a href="{% url 'dashboard:stock' %}{% if period_query %}?{{ period_query }}{% endif %}"
+               class="rounded-md px-3 py-1.5 {% if current == 'stock' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Остатки</a>
+            <a href="{% url 'dashboard:expense_list' %}{% if period_query %}?{{ period_query }}{% endif %}"
+               class="rounded-md px-3 py-1.5 {% if current == 'expense_list' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Расходы</a>
+            <a href="{% url 'dashboard:import_list' %}"
+               class="rounded-md px-3 py-1.5 {% if current == 'import_list' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Загрузки</a>
+          </nav>
+          <div class="ml-auto flex gap-2 text-sm">
+            <a href="{% url 'dashboard:receipt_add' %}"
+               class="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100">+ Поступление</a>
+            <a href="{% url 'dashboard:sale_add' %}"
+               class="rounded-md bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-500">+ Продажа</a>
+          </div>
+        </div>
+      </header>
+    {% endwith %}
+    {% if period_form %}
+      <div class="border-b border-slate-200 bg-white/60">
+        <form method="get"
+              class="mx-auto flex max-w-7xl flex-wrap items-end gap-3 px-4 py-3 text-sm">
+          {% block period_hidden %}{% endblock %}
+          <span class="pb-2 font-medium text-slate-500">Период</span>
+          {% for field in period_form %}
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-slate-500">{{ field.label }}</span>
+              <input type="text"
+                     data-datepicker
+                     name="{{ field.html_name }}"
+                     value="{{ field.value|default_if_none:''|stringformat:'s' }}"
+                     class="rounded-md border border-slate-300 bg-white px-2 py-1.5 {% if field.errors %}border-rose-400{% endif %}" />
+            </label>
+          {% endfor %}
+          <button type="submit"
+                  class="rounded-md bg-slate-900 px-4 py-1.5 font-medium text-white hover:bg-slate-700">Показать</button>
+          {% if period_form.errors %}
+            <p class="w-full text-rose-600">
+              {% for error in period_form.non_field_errors %}{{ error }}{% endfor %}
+              {% for field in period_form %}{% for error in field.errors %}{{ field.label }}: {{ error }} {% endfor %}{% endfor %}
+              Показан период по умолчанию: {{ date_from|date:"d.m.Y" }} — {{ date_to|date:"d.m.Y" }}.
+            </p>
+          {% endif %}
+        </form>
+      </div>
+    {% endif %}
+    <main class="mx-auto max-w-7xl px-4 py-6">
+      {% block content %}{% endblock %}
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"
+            integrity="sha384-5JqMv4L/Xa0hfvtF06qboNdhvuYXUku9ZrhZh3bSk8VXF0A/RuSLHpLsSV9Zqhl6"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/ru.js"
+            integrity="sha384-hiYbFn9RFta0VOSz0tWehgGvRCg4pOVM1gcoKY0Lv4d4c/4GAFPeWtxmIeRxEZ7C"
+            crossorigin="anonymous"></script>
+    <script>
+      // Dates are shown as dd/mm/yyyy and sent to the server as ISO yyyy-mm-dd.
+      flatpickr("[data-datepicker]", {
+        locale: "ru",
+        dateFormat: "Y-m-d",
+        altInput: true,
+        altFormat: "d/m/Y",
+        allowInput: true,
+      });
+    </script>
+  </body>
+</html>

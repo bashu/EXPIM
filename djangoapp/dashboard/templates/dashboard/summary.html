@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Сводка{% endblock %}
+{% block content %}
+  {% with total=report.total %}
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="text-2xl font-semibold text-slate-900">Сводка</h1>
+      <p class="text-sm text-slate-500">{{ date_from|date:"d.m.Y" }} — {{ date_to|date:"d.m.Y" }}</p>
+    </div>
+    <section class="min-w-0 grid grid-cols-2 gap-4 lg:grid-cols-6">
+      <a href="{% url 'dashboard:details' %}?{{ period_query }}"
+         class="col-span-2 rounded-xl bg-slate-900 p-5 text-white shadow-sm hover:bg-slate-800">
+        <p class="text-sm text-slate-300">Прибыль</p>
+        <p class="mt-1 text-5xl font-semibold tracking-tight {% if total.profit < 0 %}text-rose-300{% endif %}">{{ total.profit|floatformat:"0g" }} ₽</p>
+        <p class="mt-1 text-sm text-slate-300">
+          маржинальность {% if total.margin is None %}—{% else %}{{ total.margin|floatformat:1 }} %{% endif %}
+        </p>
+      </a>
+      <a href="{% url 'dashboard:details' %}?{{ period_query }}#revenue"
+         class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-400">
+        <p class="text-sm text-slate-500">Выручка</p>
+        <p class="mt-1 text-2xl font-semibold text-slate-900">{{ total.revenue|floatformat:"0g" }} ₽</p>
+      </a>
+      <a href="{% url 'dashboard:details' %}?{{ period_query }}#cost"
+         class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-400">
+        <p class="text-sm text-slate-500">Себестоимость (FIFO)</p>
+        <p class="mt-1 text-2xl font-semibold text-slate-900">{{ total.cost|floatformat:"0g" }} ₽</p>
+      </a>
+      <a href="{% url 'dashboard:details' %}?{{ period_query }}#expenses"
+         class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-400">
+        <p class="text-sm text-slate-500">Расходы площадок</p>
+        <p class="mt-1 text-2xl font-semibold text-slate-900">{{ total.expenses|floatformat:"0g" }} ₽</p>
+      </a>
+      <a href="{% url 'dashboard:stock' %}?{{ period_query }}"
+         class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-400">
+        <p class="text-sm text-slate-500">Деньги в остатках</p>
+        <p class="mt-1 text-2xl font-semibold text-slate-900">{{ stock_value|floatformat:"0g" }} ₽</p>
+        <p class="mt-1 text-xs text-slate-500">на {{ date_to|date:"d.m.Y" }}</p>
+      </a>
+    </section>
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+      <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+        <h2 class="text-lg font-semibold text-slate-900">Товары</h2>
+        <p class="text-sm text-slate-500">Какие товары приносят прибыль; длина полосы — прибыль, красная — убыток</p>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full whitespace-nowrap text-sm [&_td:not(:first-child)]:pl-4 [&_th:not(:first-child)]:pl-4">
+            <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="py-2 font-medium">Товар</th>
+                <th class="py-2 text-right font-medium">Выручка</th>
+                <th class="py-2 text-right font-medium">Себестоимость</th>
+                <th class="py-2 text-right font-medium">Расходы</th>
+                <th class="py-2 text-right font-medium">Прибыль</th>
+                <th class="py-2 text-right font-medium">Маржа</th>
+                <th class="w-32 py-2"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for row in report.by_product %}
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2">
+                    <a href="{% url 'dashboard:details' %}?{{ period_query }}&amp;product={{ row.product_id }}"
+                       class="font-medium text-indigo-700 hover:underline">{{ row.product_name }}</a>
+                  </td>
+                  <td class="py-2 text-right tabular-nums">{{ row.revenue|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right tabular-nums">{{ row.cost|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right tabular-nums">{{ row.expenses|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right font-semibold tabular-nums {% if row.profit < 0 %}text-rose-600{% endif %}">{{ row.profit|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right tabular-nums text-slate-500">{% if row.margin is None %}—{% else %}{{ row.margin|floatformat:1 }} %{% endif %}</td>
+                  <td class="py-2 pl-4">
+                    {# The width carries a value from the data, not styling. #}
+                    {# djlint:off H021 #}
+                    <div class="h-2 rounded-r {% if row.profit < 0 %}bg-[#ec4647]{% else %}bg-[#257de0]{% endif %}"
+                         style="width: {{ row.bar }}%"
+                         title="{{ row.product_name }}: {% if row.profit < 0 %}убыток{% else %}прибыль{% endif %} {{ row.profit|floatformat:'0g' }} ₽"
+                         aria-hidden="true"></div>
+                    {# djlint:on #}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="7" class="py-6 text-center text-slate-500">За период нет операций</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Расходы по статьям</h2>
+        <p class="text-sm text-slate-500">Где самые высокие расходы</p>
+        <ul class="mt-4 space-y-4">
+          {% for row in expense_categories %}
+            <li>
+              <div class="flex justify-between text-sm">
+                <span>{{ row.label }}</span>
+                <span class="font-medium tabular-nums">{{ row.total|floatformat:"0g" }} ₽</span>
+              </div>
+              {# The width carries a value from the data, not styling. #}
+              {# djlint:off H021 #}
+              <div class="mt-1 h-2 rounded-r bg-[#257de0]"
+                   style="width: {{ row.bar }}%"
+                   title="{{ row.label }}: {{ row.bar }} % расходов"
+                   aria-hidden="true"></div>
+              {# djlint:on #}
+            </li>
+          {% empty %}
+            <li class="text-sm text-slate-500">Расходов за период нет</li>
+          {% endfor %}
+        </ul>
+        <a href="{% url 'dashboard:expense_list' %}?{{ period_query }}"
+           class="mt-4 inline-block text-sm text-indigo-700 hover:underline">Все расходы →</a>
+      </section>
+    </div>
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Площадки</h2>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full whitespace-nowrap text-sm [&_td:not(:first-child)]:pl-4 [&_th:not(:first-child)]:pl-4">
+            <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="py-2 font-medium">Площадка</th>
+                <th class="py-2 text-right font-medium">Выручка</th>
+                <th class="py-2 text-right font-medium">Расходы</th>
+                <th class="py-2 text-right font-medium">Прибыль</th>
+                <th class="py-2 text-right font-medium">Маржа</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for row in report.by_marketplace %}
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2">
+                    <a href="{% url 'dashboard:details' %}?{{ period_query }}&amp;marketplace={{ row.marketplace_id }}"
+                       class="font-medium text-indigo-700 hover:underline">{{ row.marketplace_name }}</a>
+                  </td>
+                  <td class="py-2 text-right tabular-nums">{{ row.revenue|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right tabular-nums">{{ row.expenses|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right font-semibold tabular-nums {% if row.profit < 0 %}text-rose-600{% endif %}">{{ row.profit|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right tabular-nums text-slate-500">{% if row.margin is None %}—{% else %}{{ row.margin|floatformat:1 }} %{% endif %}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-slate-500">За период нет операций</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Товар × площадка</h2>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full whitespace-nowrap text-sm [&_td:not(:first-child)]:pl-4 [&_th:not(:first-child)]:pl-4">
+            <thead class="text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="py-2 font-medium">Товар</th>
+                <th class="py-2 font-medium">Площадка</th>
+                <th class="py-2 text-right font-medium">Выручка</th>
+                <th class="py-2 text-right font-medium">Прибыль</th>
+                <th class="py-2 text-right font-medium">Маржа</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for row in report.by_pair %}
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2">
+                    <a href="{% url 'dashboard:details' %}?{{ period_query }}&amp;product={{ row.product_id }}&amp;marketplace={{ row.marketplace_id }}"
+                       class="text-indigo-700 hover:underline">{{ row.product_name }}</a>
+                  </td>
+                  <td class="py-2">{{ row.marketplace_name }}</td>
+                  <td class="py-2 text-right tabular-nums">{{ row.revenue|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right font-semibold tabular-nums {% if row.profit < 0 %}text-rose-600{% endif %}">{{ row.profit|floatformat:"0g" }}</td>
+                  <td class="py-2 text-right tabular-nums text-slate-500">{% if row.margin is None %}—{% else %}{{ row.margin|floatformat:1 }} %{% endif %}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-slate-500">За период нет операций</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  {% endwith %}
+{% endblock %}
