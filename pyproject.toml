@@ -18,7 +18,7 @@ dependencies = [
   "django-allow-cidr>=0.8.0",
   "django-environ==0.14.0",
   "gunicorn==27.0.1",
-  "psycopg[c]==3.3.10",
+  "psycopg[c]==3.3.11",
   "whitenoise==6.12.0",
 ]
 
@@ -27,10 +27,10 @@ development = [
   "coverage==7.18.0",
   "django-coverage-plugin==3.2.2",
   "django-extensions==4.1",
-  "django-stubs[compatible-mypy]==6.1.3",
+  "django-stubs[compatible-mypy]==6.1.4",
   "django-upgrade==1.33.0",
-  "djlint==1.54.9",
-  "mypy==2.4.1",
+  "djlint==1.54.15",
+  "mypy==2.5.0",
   "pre-commit==4.7.0",
   "pytest==9.2.0",
   "pytest-django==4.14.0",
